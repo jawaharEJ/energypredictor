@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India Energy AI Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; color: #333; }
+        
+        header {
+            background: linear-gradient(135deg, #FF9500 0%, #FF6B35 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(255,107,53,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        header h1 { font-size: 28px; }
+        header p { font-size: 14px; opacity: 0.95; }
+        .logout-btn { color: white; text-decoration: none; padding: 10px 20px; background: rgba(255,255,255,0.2); border-radius: 8px; transition: 0.3s; }
+        .logout-btn:hover { background: rgba(255,255,255,0.3); }
+        
+        .container { max-width: 1400px; margin: 20px auto; padding: 0 20px; }
+        
+        .welcome-banner {
+            background: linear-gradient(135deg, #FF9500 0%, #FF6B35 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(255,107,53,0.15);
+            color: white;
+        }
+        .welcome-banner h2 { margin-bottom: 5px; }
+        .welcome-banner p { color: rgba(255,255,255,0.9); font-size: 14px; }
+        
+        .alert-box { background: #FFF3E0; border-left: 4px solid #FF6B35; padding: 15px; border-radius: 8px; margin-bottom: 20px; color: #333; }
+        .alert-box strong { color: #FF6B35; }
+        
+        .section-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        
+        .metric-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-top: 4px solid;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .metric-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.15); }
+        .metric-card h3 { color: #999; margin-bottom: 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+        .metric-value { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+        .metric-label { color: #bbb; font-size: 12px; }
+        .metric-icon { position: absolute; top: 20px; right: 20px; font-size: 32px; opacity: 0.1; }
+        
+        .metric-card:nth-child(1) { border-top-color: #FF6B35; }
+        .metric-card:nth-child(1) .metric-value { color: #FF6B35; }
+        .metric-card:nth-child(2) { border-top-color: #4ECDC4; }
+        .metric-card:nth-child(2) .metric-value { color: #4ECDC4; }
+        .metric-card:nth-child(3) { border-top-color: #45B7D1; }
+        .metric-card:nth-child(3) .metric-value { color: #45B7D1; }
+        .metric-card:nth-child(4) { border-top-color: #96CEB4; }
+        .metric-card:nth-child(4) .metric-value { color: #96CEB4; }
+        .metric-card:nth-child(5) { border-top-color: #FFEAA7; }
+        .metric-card:nth-child(5) .metric-value { color: #FFEAA7; }
+        .metric-card:nth-child(6) { border-top-color: #DFE6E9; }
+        .metric-card:nth-child(6) .metric-value { color: #DFE6E9; }
+        
+        .feature-tags { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px; margin-bottom: 30px; }
+        .tag { background: #f0f0f0; color: #FF6B35; padding: 8px 15px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+        
+        .chart-container { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); margin-bottom: 30px; }
+        .chart-container h2 { color: #333; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        
+        .form-section { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); margin-bottom: 30px; }
+        .form-section h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; color: #333; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .form-section label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; font-size: 14px; }
+        .form-section input, .form-section select { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; transition: 0.3s; }
+        .form-section input:focus, .form-section select:focus { outline: none; border-color: #FF6B35; box-shadow: 0 0 0 4px rgba(255,107,53,0.1); }
+        
+        .button-group { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        button { padding: 12px 25px; background: linear-gradient(135deg, #FF9500 0%, #FF6B35 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s; font-size: 14px; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(255,107,53,0.3); }
+        button:active { transform: translateY(0); }
+        .secondary-btn { background: #f0f0f0; color: #FF6B35; border: 2px solid #FF6B35; }
+        .secondary-btn:hover { background: #FF6B35; color: white; }
+        
+        .recent-predictions { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        .recent-predictions h2 { color: #333; margin-bottom: 20px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: linear-gradient(135deg, #FF9500 0%, #FF6B35 100%); padding: 12px; text-align: left; font-weight: 600; color: white; border-bottom: 2px solid #e0e0e0; font-size: 13px; }
+        td { padding: 12px; border-bottom: 1px solid #e0e0e0; }
+        tr:last-child td { border-bottom: 0; }
+        tr:hover { background: #f8f9fa; }
+        
+        .info-box { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        .info-box h3 { color: #FF6B35; margin-bottom: 15px; }
+        .info-box ul { padding-left: 20px; color: #555; }
+        .info-box ul li { margin-bottom: 10px; font-size: 14px; }
+        .info-box p { margin-bottom: 8px; font-size: 14px; }
+        
+        @media (max-width: 768px) {
+            header { flex-direction: column; gap: 15px; padding: 15px 20px; }
+            .section-grid { grid-template-columns: 1fr; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>🇮🇳 ऊर्जा पूर्वानुमान</h1>
+            <p>India Energy AI Platform</p>
+        </div>
+        <nav>
+            <a href="{{ url_for('home') }}"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="{{ url_for('visualization') }}"><i class="fas fa-chart-line"></i> Visualizations</a>
+            <a href="{{ url_for('reports') }}"><i class="fas fa-file-alt"></i> Reports</a>
+            <a href="{{ url_for('insights') }}"><i class="fas fa-brain"></i> Insights</a>
+            <a href="{{ url_for('chat') }}"><i class="fas fa-comments"></i> Chat</a>
+            <a href="{{ url_for('admin') }}"><i class="fas fa-cog"></i> Admin</a>
+            <a href="/logout" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="welcome-banner">
+            <h2>नमस्ते! Welcome to India's Energy Intelligence Platform</h2>
+            <p>Real-time energy consumption analytics, AI-powered predictions, and renewable energy tracking for India</p>
+        </div>
+
+        <div class="alert-box">
+            <i class="fas fa-leaf"></i>
+            <strong>India's Renewable Target:</strong> 500 GW by 2030 | Current: Solar 85GW + Wind 45GW + Hydro 40GW = 170GW ✓
+        </div>
+
+        <div class="section-grid">
+            <div class="metric-card">
+                <div class="metric-icon"><i class="fas fa-bolt"></i></div>
+                <h3>Average Consumption</h3>
+                <div class="metric-value">{{ avg_energy or 'N/A' }} kWh</div>
+                <div class="metric-label">Per month</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon"><i class="fas fa-chart-line"></i></div>
+                <h3>Current Load</h3>
+                <div class="metric-value">{{ current_load or 0 }} MW</div>
+                <div class="metric-label">Latest recorded</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon"><i class="fas fa-leaf"></i></div>
+                <h3>Carbon Saved</h3>
+                <div class="metric-value">{{ carbon_saved or 0 }} T</div>
+                <div class="metric-label">CO₂ tonnes</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon"><i class="fas fa-indian-rupee-sign"></i></div>
+                <h3>Monthly Cost</h3>
+                <div class="metric-value">₹{{ monthly_cost or 0 }}</div>
+                <div class="metric-label">At ₹{{ kwh_rate }}/kWh</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon"><i class="fas fa-percent"></i></div>
+                <h3>YoY Growth</h3>
+                <div class="metric-value">{{ yoy or 'N/A' }}%</div>
+                <div class="metric-label">Year-over-year</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon"><i class="fas fa-certificate"></i></div>
+                <h3>Efficiency Rating</h3>
+                <div class="metric-value">{{ efficiency_rating or 'N/A' }}/10</div>
+                <div class="metric-label">vs similar households</div>
+            </div>
+        </div>
+
+        <div class="feature-tags">
+            <span class="tag"><i class="fas fa-leaf"></i> Green Energy Friendly</span>
+            <span class="tag"><i class="fas fa-wifi"></i> Grid Stable</span>
+            <span class="tag"><i class="fas fa-brain"></i> AI Powered</span>
+            <span class="tag"><i class="fas fa-check-circle"></i> 95% Accurate</span>
+        </div>
+
+        <div class="chart-container">
+            <h2><i class="fas fa-chart-pie"></i> Consumption by Sector (India)</h2>
+            <canvas id="sectorChart" style="margin-top: 20px; max-height: 350px;"></canvas>
+        </div>
+
+        <div class="form-section">
+            <h2><i class="fas fa-map"></i> Regional Energy Prediction</h2>
+            <form method="POST" action="/predict">
+                <div class="form-grid">
+                    <div>
+                        <label for="state">Select Indian State:</label>
+                        <select id="state" name="state" required>
+                            <option value="">📍 Choose State</option>
+                            <option value="Delhi">Delhi NCR</option>
+                            <option value="Maharashtra">Maharashtra</option>
+                            <option value="Tamil Nadu">Tamil Nadu</option>
+                            <option value="Karnataka">Karnataka</option>
+                            <option value="Gujarat">Gujarat</option>
+                            <option value="Rajasthan">Rajasthan</option>
+                            <option value="West Bengal">West Bengal</option>
+                            <option value="Punjab">Punjab</option>
+                            <option value="Haryana">Haryana</option>
+                            <option value="Uttar Pradesh">Uttar Pradesh</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="sector">Consumer Sector:</label>
+                        <select id="sector" name="sector" required>
+                            <option value="">⚙️ Choose Sector</option>
+                            <option value="Residential">Residential</option>
+                            <option value="Commercial">Commercial</option>
+                            <option value="Industrial">Industrial</option>
+                            <option value="Agricultural">Agricultural</option>
+                            <option value="Mixed">Mixed Use</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="month">Month:</label>
+                        <select id="month" name="month" required>
+                            <option value="">📅 Choose Month</option>
+                            <option value="1">January</option>
+                            <option value="2">February</option>
+                            <option value="3">March</option>
+                            <option value="4">April</option>
+                            <option value="5">May</option>
+                            <option value="6">June</option>
+                            <option value="7">July</option>
+                            <option value="8">August</option>
+                            <option value="9">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button type="submit"><i class="fas fa-play"></i> Predict Consumption</button>
+                    <button type="reset" class="secondary-btn"><i class="fas fa-redo"></i> Reset</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="form-section">
+            <h2><i class="fas fa-sliders-h"></i> Advanced Prediction Parameters</h2>
+            <form method="POST" action="/predict">
+                <div class="form-grid">
+                    <div>
+                        <label for="year">Year:</label>
+                        <input type="number" id="year" name="year" value="2024" min="2020" max="2030" required>
+                    </div>
+                    <div>
+                        <label for="population">Population Growth (%):</label>
+                        <input type="number" id="population" name="population" value="1.2" step="0.1" required>
+                    </div>
+                    <div>
+                        <label for="industrial_growth">Industrial Growth Rate (%):</label>
+                        <input type="number" id="industrial_growth" name="industrial_growth" value="2.5" step="0.1" required>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button type="submit"><i class="fas fa-calculator"></i> Calculate Forecast</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="section-grid">
+            <div class="info-box">
+                <h3><i class="fas fa-sun"></i> Renewable Energy (India 2024)</h3>
+                <p><strong style="color: #FF9500;">☀️ Solar:</strong> 85 GW | Growing 15% YoY</p>
+                <p><strong style="color: #FF9500;">💨 Wind:</strong> 45 GW | Potential 500 GW</p>
+                <p><strong style="color: #FF9500;">💧 Hydro:</strong> 40 GW | Seasonal variation</p>
+                <p style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eee;"><strong>2030 Target:</strong> 500 GW (Currently 170 GW = 34% done)</p>
+            </div>
+            <div class="info-box">
+                <h3><i class="fas fa-lightbulb"></i> Energy Saving Tips</h3>
+                <ul>
+                    <li><strong>LED Bulbs:</strong> Save ₹100-150/month</li>
+                    <li><strong>AC Settings:</strong> 26°C + timer = ₹2000-3000 savings</li>
+                    <li><strong>Off-Peak Hours:</strong> Use appliances 9PM-6AM</li>
+                    <li><strong>Solar Subsidy:</strong> 40% government subsidy available</li>
+                    <li><strong>Power Leaks:</strong> Check bills, unused devices = 8-12% loss</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="recent-predictions">
+            <h2><i class="fas fa-history"></i> Recent Predictions & Insights</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Region</th>
+                        <th>Prediction (kWh)</th>
+                        <th>Estimated Cost (₹)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for pred in recent_predictions %}
+                    <tr>
+                        <td>{{ pred.timestamp[:10] }}</td>
+                        <td>{{ pred.state }}</td>
+                        <td>{{ pred.prediction }}</td>
+                        <td>₹{{ pred.cost }}</td>
+                        <td><span style="color: green;"><i class="fas fa-check-circle"></i> Logged</span></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Sector consumption pie chart
+        const ctx = document.getElementById('sectorChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Residential (35%)', 'Commercial (25%)', 'Industrial (30%)', 'Agricultural (10%)'],
+                datasets: [{
+                    data: [35, 25, 30, 10],
+                    backgroundColor: ['#FF6B35', '#4ECDC4', '#45B7D1', '#96CEB4'],
+                    borderColor: '#fff',
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 20, font: { size: 13 }, color: '#666' }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

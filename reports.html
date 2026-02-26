@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reports - Energy Prediction</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(102,126,234,0.3);
+        }
+        header h1 { font-size: 28px; display: flex; align-items: center; gap: 10px; }
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        nav a:hover { background: rgba(255,255,255,0.2); }
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+        .report-section { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        .report-section h2 { color: #333; margin-bottom: 20px; font-size: 18px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; font-size: 14px; }
+        input, select { width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; transition: all 0.3s; box-sizing: border-box; }
+        input:focus, select:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 4px rgba(102,126,234,0.1); }
+        button { padding: 12px 25px; margin-right: 10px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(102,126,234,0.3); }
+        .secondary-btn { background: #f0f0f0; color: #667eea; border: 2px solid #667eea; }
+        .secondary-btn:hover { background: #667eea; color: white; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .form-grid .form-group { margin-bottom: 0; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-top: 20px; }
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 12px;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+        .stat-box:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(102,126,234,0.2); }
+        .stat-box:nth-child(2) { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .stat-box:nth-child(3) { background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%); }
+        .stat-box:nth-child(4) { background: linear-gradient(135deg, #ffa502 0%, #ffa502 100%); }
+        .stat-label { color: rgba(255,255,255,0.8); font-size: 12px; margin-bottom: 8px; text-transform: uppercase; }
+        .stat-value { font-size: 28px; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-file-alt"></i> Custom Reports</h1>
+        <nav>
+            <a href="{{ url_for('home') }}"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </nav>
+    </header>
+    
+    <div class="container">
+        <div class="report-section">
+            <h2><i class="fas fa-filter"></i> Generate Custom Report</h2>
+            <form id="reportForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar"></i> Start Year</label>
+                        <input type="number" name="year_start" id="year_start" value="2020">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar"></i> End Year</label>
+                        <input type="number" name="year_end" id="year_end" value="2026">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-clock"></i> Month (Optional)</label>
+                        <select name="month" id="month">
+                            <option value="">All Months</option>
+                            <option value="1">January</option>
+                            <option value="2">February</option>
+                            <option value="3">March</option>
+                            <option value="4">April</option>
+                            <option value="5">May</option>
+                            <option value="6">June</option>
+                            <option value="7">July</option>
+                            <option value="8">August</option>
+                            <option value="9">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <button type="button" onclick="generateReport()"><i class="fas fa-chart-bar"></i> Generate Report</button>
+                    <button type="button" class="secondary-btn" onclick="exportReport()"><i class="fas fa-download"></i> Export as CSV</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="report-section" id="reportOutput" style="display: none;">
+            <h2><i class="fas fa-chart-pie"></i> Report Results</h2>
+            <div class="stats-grid" id="reportStats"></div>
+            <p id="reportMessage" style="margin-top: 15px; color: #667eea; font-weight: 600;"></p>
+        </div>
+    </div>
+
+    <script>
+        function generateReport() {
+            const formData = {
+                year_start: document.getElementById('year_start').value,
+                year_end: document.getElementById('year_end').value,
+                month: document.getElementById('month').value
+            };
+
+            fetch('{{ url_for("generate_report") }}', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    document.getElementById('reportMessage').textContent = 'Error: ' + data.error;
+                } else {
+                    const stats = `
+                        <div class="stat-box">
+                            <div class="stat-label">Total Records</div>
+                            <div class="stat-value">${data.total_records}</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Avg Consumption</div>
+                            <div class="stat-value">${data.avg_consumption} kWh</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Max Consumption</div>
+                            <div class="stat-value">${data.max_consumption} kWh</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Min Consumption</div>
+                            <div class="stat-value">${data.min_consumption} kWh</div>
+                        </div>
+                    `;
+                    document.getElementById('reportStats').innerHTML = stats;
+                    document.getElementById('reportOutput').style.display = 'block';
+                    document.getElementById('reportMessage').textContent = '✓ Report generated successfully!';
+                }
+            });
+        }
+
+        function exportReport() {
+            const formData = {
+                year_start: document.getElementById('year_start').value,
+                year_end: document.getElementById('year_end').value,
+                month: document.getElementById('month').value
+            };
+
+            fetch('{{ url_for("export_report") }}', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.blob())
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'energy_report.csv';
+                a.click();
+            });
+        }
+    </script>
+</body>
+</html>

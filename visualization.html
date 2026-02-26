@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Data Visualizations - Energy Prediction</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(102,126,234,0.3);
+        }
+        header h1 { font-size: 28px; display: flex; align-items: center; gap: 10px; }
+        nav { display: flex; gap: 5px; flex-wrap: wrap; }
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        nav a:hover { background: rgba(255,255,255,0.2); }
+        .container { max-width: 1400px; margin: 20px auto; padding: 0 20px; }
+        .chart-container { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        .chart-container h2 { color: #333; margin-bottom: 20px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+        .chart { width: 100%; height: 400px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-chart-line"></i> Data Visualizations</h1>
+        <nav>
+            <a href="{{ url_for('home') }}"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </nav>
+    </header>
+    
+    <div class="container">
+        <div class="chart-container">
+            <h2><i class="fas fa-bar-chart"></i> Monthly Average Energy Consumption</h2>
+            <div id="monthlyChart" class="chart"></div>
+            <script>
+                var monthlyData = [{
+                    x: {{ monthly_labels | tojson }},
+                    y: {{ monthly_values | tojson }},
+                    type: 'bar',
+                    marker: {color: '#667eea'}
+                }];
+                var monthlyLayout = {
+                    title: '',
+                    xaxis: {title: 'Month'},
+                    yaxis: {title: 'Consumption (kWh)'},
+                    plot_bgcolor: '#f8f9fa',
+                    paper_bgcolor: 'white',
+                    hovermode: 'x unified'
+                };
+                Plotly.newPlot('monthlyChart', monthlyData, monthlyLayout, {responsive: true});
+            </script>
+        </div>
+
+        <div class="chart-container">
+            <h2><i class="fas fa-line-chart"></i> Yearly Average Energy Consumption</h2>
+            <div id="yearlyChart" class="chart"></div>
+            <script>
+                var yearlyData = [{
+                    x: {{ yearly_labels | tojson }},
+                    y: {{ yearly_values | tojson }},
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    line: {color: '#764ba2', width: 3},
+                    marker: {size: 10},
+                    fill: 'tozeroy',
+                    fillcolor: 'rgba(118,75,162,0.1)'
+                }];
+                var yearlyLayout = {
+                    title: '',
+                    xaxis: {title: 'Year'},
+                    yaxis: {title: 'Consumption (kWh)'},
+                    plot_bgcolor: '#f8f9fa',
+                    paper_bgcolor: 'white',
+                    hovermode: 'x unified'
+                };
+                Plotly.newPlot('yearlyChart', yearlyData, yearlyLayout, {responsive: true});
+            </script>
+        </div>
+
+        <div class="chart-container">
+            <h2><i class="fas fa-cube"></i> Energy Distribution</h2>
+            <div id="distributionChart" class="chart"></div>
+            <script>
+                var distributionData = [{
+                    y: {{ monthly_values | tojson }},
+                    type: 'box',
+                    name: 'Energy Distribution',
+                    marker: {color: '#4ecdc4'},
+                    boxmean: true
+                }];
+                var distributionLayout = {
+                    title: '',
+                    yaxis: {title: 'Consumption (kWh)'},
+                    plot_bgcolor: '#f8f9fa',
+                    paper_bgcolor: 'white'
+                };
+                Plotly.newPlot('distributionChart', distributionData, distributionLayout, {responsive: true});
+            </script>
+        </div>
+    </div>
+</body>
+</html>
